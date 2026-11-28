@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "IOU — Personal Lending Tracker",
+  "short_name": "IOU Tracker",
+  "description": "Private offline-first personal lending tracker",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6f3",
+  "theme_color": "#17231f",
+  "icons": [
+    {"src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}
