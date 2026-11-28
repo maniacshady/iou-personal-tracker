@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17231f">
+<meta name="description" content="A private, offline-first personal lending tracker.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>IOU — Personal Lending Tracker</title>
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--ink:#17231f;--muted:#68756f;--line:#e2e8e3;--accent:#245c49;--soft:#e8f1ec;--red:#a53d3d;--amber:#91631b;--shadow:0 8px 24px #17231f0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#17231f;color:#fff;padding:22px 18px 20px;position:sticky;top:0;z-index:5}header .top{max-width:850px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:21px;margin:0;letter-spacing:.2px}header p{margin:3px 0 0;color:#c4d1ca;font-size:12px}.wrap{max-width:850px;margin:auto;padding:16px 14px 90px}
+button,input,select,textarea{font:inherit}button{border:0;border-radius:12px;padding:11px 14px;background:var(--accent);color:white;font-weight:650;cursor:pointer}button.secondary{background:var(--soft);color:var(--accent)}button.ghost{background:transparent;color:var(--muted);padding:8px}button.danger{background:#f9e9e8;color:var(--red)}button.small{padding:7px 10px;font-size:12px;border-radius:9px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:var(--shadow)}.stat.wide{grid-column:1/-1}.stat small{color:var(--muted);display:block;font-size:12px}.stat strong{display:block;font-size:24px;margin-top:5px;font-weight:750;letter-spacing:-.5px}.stat .sub{font-size:11px;color:var(--muted);margin-top:3px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;box-shadow:var(--shadow)}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.panel h2{font-size:16px;margin:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff;color:var(--ink);min-width:0}textarea{resize:vertical;min-height:66px}.field{display:grid;gap:5px}.field label{font-size:12px;color:var(--muted);font-weight:650}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{grid-column:1/-1}
+.loan{border-top:1px solid var(--line);padding:13px 0}.loan:first-child{border-top:0;padding-top:0}.loanhead{display:flex;justify-content:space-between;gap:10px}.loanname{font-weight:750}.loanmeta{font-size:12px;color:var(--muted);margin-top:2px}.balance{font-weight:750;white-space:nowrap}.pill{display:inline-block;border-radius:99px;padding:3px 8px;font-size:11px;font-weight:700;background:#f0f2f0;color:#526158}.pill.pending{background:#fff2d9;color:var(--amber)}.pill.paid{background:#e7f3eb;color:#276244}.pill.overdue{background:#fae9e8;color:var(--red)}.loanfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}.loanfoot .actions{gap:5px}.empty{text-align:center;padding:28px 12px;color:var(--muted);font-size:13px}.tabs{display:flex;gap:6px;overflow:auto;margin:10px 0 14px}.tab{background:#e9eeea;color:#536158;white-space:nowrap}.tab.active{background:var(--accent);color:#fff}.hidden{display:none!important}.modal{position:fixed;inset:0;background:#10191588;z-index:10;display:flex;align-items:flex-end;justify-content:center;padding:12px}.sheet{background:var(--bg);border-radius:20px 20px 12px 12px;padding:18px;width:100%;max-width:600px;max-height:92vh;overflow:auto}.sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.sheet h2{margin:0;font-size:18px}.notice{font-size:11px;color:var(--muted);margin:8px 0}.txn{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}.txn small{display:block;color:var(--muted)}.positive{color:#276244}.negative{color:var(--red)}.footer{font-size:11px;color:var(--muted);text-align:center;margin:20px 0}
+@media(min-width:650px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.stat.wide{grid-column:auto}.modal{align-items:center}.filters{grid-template-columns:2fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><h1>IOU <span style="font-weight:400;color:#b9c8c0">/ Personal lending</span></h1><p>Your money, accounted for.</p></div><button id="addTop">＋ Add loan</button></div></header>
+<main class="wrap">
+<section class="cards">
+ <div class="stat wide"><small>Currently owed to you</small><strong id="outstanding">₹0</strong><div class="sub" id="peopleCount">0 people with balances</div></div>
+ <div class="stat"><small>Total lent</small><strong id="totalLent">₹0</strong></div>
+ <div class="stat"><small>Recovered</small><strong id="recovered">₹0</strong></div>
+ <div class="stat"><small>Overdue</small><strong id="overdue">₹0</strong><div class="sub" id="overdueCount">0 overdue loans</div></div>
+</section>
+<div class="tabs"><button class="tab active" data-tab="loans">People & loans</button><button class="tab" data-tab="activity">Activity</button><button class="tab" data-tab="backup">Backup & settings</button></div>
+<section id="loansView" class="panel">
+ <div class="panelhead"><h2>People who owe you</h2><button class="small" id="addBtn">＋ Add loan</button></div>
+ <div class="filters"><input id="search" placeholder="Search name or note"><select id="statusFilter"><option value="all">All statuses</option><option value="pending">Outstanding</option><option value="overdue">Overdue</option><option value="paid">Paid</option></select><select id="sort"><option value="recent">Newest first</option><option value="balance">Highest balance</option><option value="due">Due date</option><option value="name">Name A–Z</option></select></div>
+ <div id="loanList"></div>
+</section>
+<section id="activityView" class="panel hidden"><div class="panelhead"><h2>Transaction history</h2><span class="pill" id="txnCount">0 entries</span></div><div id="activityList"></div></section>
+<section id="backupView" class="panel hidden">
+ <h2>Backup & settings</h2><p style="font-size:13px;color:var(--muted)">Your records are stored in this browser on this device. Export a backup regularly, especially before changing phones or clearing browser data.</p>
+ <div class="actions"><button id="exportBtn">Export backup</button><button class="secondary" id="csvBtn">Export CSV</button><button class="secondary" id="importBtn">Import backup</button><input id="fileInput" type="file" accept="application/json" class="hidden"></div>
+ <div class="field" style="margin-top:16px"><label>Currency symbol</label><input id="currency" maxlength="5" value="₹"></div>
+ <p class="notice">No bank connection, payment processing or automatic messaging. This tracker records what you enter.</p>
+ <button class="danger" id="clearBtn">Delete all tracker data</button>
+</section>
+<div class="footer">Private, local recordkeeping · No account required</div>
+</main>
+<div class="modal hidden" id="modal"><div class="sheet"><div class="sheethead"><h2 id="modalTitle">Add a loan</h2><button class="ghost" id="closeModal">✕</button></div><form id="loanForm">
+ <div class="formgrid">
+  <div class="field full"><label>Person's name *</label><input id="person" required maxlength="70" placeholder="e.g. Rahul"></div>
+  <div class="field"><label>Amount lent (₹) *</label><input id="amount" required type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="1000"></div>
+  <div class="field"><label>Date lent *</label><input id="date" required type="date"></div>
+  <div class="field"><label>Expected repayment (optional)</label><input id="due" type="date"></div>
+  <div class="field"><label>Reminder date (optional)</label><input id="reminder" type="date"></div>
+  <div class="field full"><label>Note (optional)</label><textarea id="note" maxlength="300" placeholder="Reason, context, or anything worth remembering"></textarea></div>
+ </div>
+ <p class="notice">If this person already exists, the new amount will be added to their existing balance and recorded as a separate lending transaction in their history.</p>
+ <div class="actions"><button type="submit" id="saveLoan">Save loan</button><button type="button" class="secondary" id="cancelLoan">Cancel</button></div>
+ </form></div></div>
+<div class="modal hidden" id="payModal"><div class="sheet"><div class="sheethead"><h2>Record repayment</h2><button class="ghost" id="closePay">✕</button></div><form id="payForm"><p id="payWho" style="font-weight:700"></p><div class="formgrid"><div class="field"><label>Amount received *</label><input id="payAmount" type="number" min="0.01" step="0.01" required inputmode="decimal"></div><div class="field"><label>Date received *</label><input id="payDate" type="date" required></div><div class="field full"><label>Note (optional)</label><input id="payNote" maxlength="200" placeholder="UPI, cash, part payment…"></div></div><p class="notice" id="payMax"></p><div class="actions"><button type="submit">Save repayment</button><button type="button" class="secondary" id="cancelPay">Cancel</button></div></form></div></div>
+<div class="modal hidden" id="detailModal"><div class="sheet"><div class="sheethead"><h2 id="detailTitle">Loan details</h2><button class="ghost" id="closeDetail">✕</button></div><div id="detailBody"></div></div></div>
+<div class="modal hidden" id="personModal"><div class="sheet"><div class="sheethead"><h2 id="personTitle">Person ledger</h2><button class="ghost" id="closePerson">✕</button></div><div id="personBody"></div></div></div>
+<script>
+const KEY='iou_tracker_v1';let data={loans:[],currency:'₹'};let editing=null,paying=null;
+const $=id=>document.getElementById(id),today=()=>new Date().toISOString().slice(0,10),num=n=>Number(n||0),fmt=n=>data.currency+num(n).toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:2});
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.loans))data={...data,...d}}catch(e){}$('currency').value=data.currency||'₹';render()}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function paid(l){return (l.payments||[]).reduce((s,p)=>s+num(p.amount),0)}
+function advances(l){return Array.isArray(l.advances)&&l.advances.length?l.advances:[{date:l.date,amount:num(l.amount),note:l.note||''}]} 
+function balance(l){return Math.max(0,num(l.amount)-paid(l))}
+function state(l){if(balance(l)<=0)return'paid';if(l.due&&l.due<today())return'overdue';return'pending'}
+function dateLabel(s){if(!s)return'No date set';return new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}
+function render(){
+ const total=data.loans.reduce((s,l)=>s+num(l.amount),0),rec=data.loans.reduce((s,l)=>s+paid(l),0),out=data.loans.reduce((s,l)=>s+balance(l),0),late=data.loans.filter(l=>state(l)==='overdue');
+ $('outstanding').textContent=fmt(out);$('totalLent').textContent=fmt(total);$('recovered').textContent=fmt(rec);$('overdue').textContent=fmt(late.reduce((s,l)=>s+balance(l),0));$('overdueCount').textContent=late.length+' overdue loans';$('peopleCount').textContent=new Set(data.loans.filter(l=>balance(l)>0).map(l=>l.person.toLowerCase())).size+' people with balances';
+ const q=$('search').value.toLowerCase(),f=$('statusFilter').value;let arr=data.loans.filter(l=>(l.person+' '+(l.note||'')).toLowerCase().includes(q)&&(f==='all'||(f==='pending'?balance(l)>0:state(l)===f)));
+ const sort=$('sort').value;arr.sort((a,b)=>sort==='balance'?balance(b)-balance(a):sort==='name'?a.person.localeCompare(b.person):sort==='due'?(a.due||'9999').localeCompare(b.due||'9999'):b.date.localeCompare(a.date));
+ $('loanList').innerHTML=arr.length?arr.map(l=>{const st=state(l),b=balance(l);return `<div class="loan"><div class="loanhead"><div><div class="loanname">${esc(l.person)} <span class="pill ${st}">${st==='paid'?'Paid':st==='overdue'?'Overdue':'Outstanding'}</span></div><div class="loanmeta">Lent ${dateLabel(l.date)}${l.due?' · Due '+dateLabel(l.due):''}</div></div><div class="balance">${fmt(b)}<div class="loanmeta" style="font-weight:400;text-align:right">of ${fmt(l.amount)}</div></div></div><div class="loanfoot"><span class="loanmeta">${l.note?esc(l.note):'No note'}${l.reminder?' · Reminder '+dateLabel(l.reminder):''}</span><div class="actions"><button class="small secondary" onclick="personHistory('${encodeURIComponent(l.person)}')">Person history</button><button class="small secondary" onclick="details('${l.id}')">Details</button>${b>0?`<button class="small" onclick="openPay('${l.id}')">＋ Payment</button>`:''}</div></div></div>`}).join(''):'<div class="empty">No matching loans yet. Add a loan to get started.</div>';
+ const tx=data.loans.flatMap(l=>[...advances(l).map(a=>({...a,person:l.person,kind:'lent',loanId:l.id})),...(l.payments||[]).map(p=>({...p,person:l.person,loanId:l.id,kind:'repaid'}))]).sort((a,b)=>b.date.localeCompare(a.date)||(a.kind==='lent'?-1:1));
+ $('txnCount').textContent=tx.length+' entries';$('activityList').innerHTML=tx.length?tx.map(t=>`<div class="txn"><div><b>${esc(t.person)}</b><small>${t.kind==='lent'?'Loan given':'Repayment received'} · ${dateLabel(t.date)}${t.note?' · '+esc(t.note):''}</small></div><b class="${t.kind==='lent'?'negative':'positive'}">${t.kind==='lent'?'−':'+'}${fmt(t.amount)}</b></div>`).join(''):'<div class="empty">Loans and repayments will appear here.</div>';
+}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showModal(id){$(id).classList.remove('hidden')}function hideModal(id){$(id).classList.add('hidden')}
+function openLoan(id=null){editing=id;const l=data.loans.find(x=>x.id===id);$('modalTitle').textContent=l?'Edit loan':'Add a loan';$('person').value=l?.person||'';$('amount').value=l?.amount||'';$('date').value=l?.date||today();$('due').value=l?.due||'';$('reminder').value=l?.reminder||'';$('note').value=l?.note||'';showModal('modal')}
+$('loanForm').onsubmit=e=>{e.preventDefault();const person=$('person').value.trim(),amount=num($('amount').value),date=$('date').value,note=$('note').value.trim();const obj={id:editing||crypto.randomUUID(),person,amount,date,due:$('due').value,reminder:$('reminder').value,note,payments:[]};if(editing){const old=data.loans.find(l=>l.id===editing);obj.payments=old.payments||[];if(old.advances)obj.advances=old.advances;data.loans=data.loans.map(l=>l.id===editing?obj:l)}else{const existing=data.loans.find(l=>l.person.trim().toLowerCase()===person.toLowerCase());if(existing){existing.advances=advances(existing);existing.advances.push({id:crypto.randomUUID(),date,amount,note});existing.amount=num(existing.amount)+amount;if(!existing.due&&$('due').value)existing.due=$('due').value;if(!existing.reminder&&$('reminder').value)existing.reminder=$('reminder').value;}else data.loans.unshift(obj)}hideModal('modal');save()};
+function openPay(id){paying=id;const l=data.loans.find(x=>x.id===id);$('payWho').textContent=l.person;$('payAmount').value='';$('payAmount').max=balance(l);$('payDate').value=today();$('payNote').value='';$('payMax').textContent='Remaining balance: '+fmt(balance(l));showModal('payModal')}
+$('payForm').onsubmit=e=>{e.preventDefault();const l=data.loans.find(x=>x.id===paying),v=num($('payAmount').value);if(v<=0||v>balance(l)+.0001){alert('Enter an amount up to the remaining balance.');return}l.payments=l.payments||[];l.payments.push({id:crypto.randomUUID(),amount:v,date:$('payDate').value,note:$('payNote').value.trim()});hideModal('payModal');save()};
+function details(id){const l=data.loans.find(x=>x.id===id);$('detailTitle').textContent=l.person+' · '+fmt(balance(l))+' due';const tx=[...advances(l).map(a=>`<div class="txn"><div>Loan given<small>${dateLabel(a.date)}${a.note?' · '+esc(a.note):''}</small></div><b class="negative">−${fmt(a.amount)}</b></div>`),...(l.payments||[]).map(p=>`<div class="txn"><div>Repayment<small>${dateLabel(p.date)}${p.note?' · '+esc(p.note):''}</small></div><b class="positive">+${fmt(p.amount)}</b></div>`)].join('');$('detailBody').innerHTML=`<p class="loanmeta">Lent ${dateLabel(l.date)} · Original ${fmt(l.amount)}${l.due?' · Due '+dateLabel(l.due):''}</p><p>${esc(l.note||'No note added')}</p><div class="actions"><button class="small secondary" onclick="editFromDetail('${id}')">Edit loan</button>${balance(l)>0?`<button class="small" onclick="hideModal('detailModal');openPay('${id}')">＋ Record payment</button>`:''}<button class="small danger" onclick="deleteLoan('${id}')">Delete loan</button></div><h3 style="font-size:14px;margin:18px 0 6px">Transaction history</h3>${tx||'<div class="empty">No transactions recorded.</div>'}`;showModal('detailModal')}
+function personHistory(encodedName){const name=decodeURIComponent(encodedName),key=name.trim().toLowerCase(),loans=data.loans.filter(l=>l.person.trim().toLowerCase()===key);const totalLent=loans.reduce((s,l)=>s+num(l.amount),0),totalPaid=loans.reduce((s,l)=>s+paid(l),0),outstanding=loans.reduce((s,l)=>s+balance(l),0);const tx=loans.flatMap(l=>[...advances(l).map(a=>({date:a.date,kind:'Loan given',amount:num(a.amount),note:a.note||'',loanId:l.id})),...(l.payments||[]).map(p=>({date:p.date,kind:'Repayment received',amount:num(p.amount),note:p.note||'',loanId:l.id}))]).sort((a,b)=>b.date.localeCompare(a.date)||(a.kind==='Loan given'?-1:1));$('personTitle').textContent=name+' · Transaction history';$('personBody').innerHTML=`<div class="cards" style="margin:8px 0 14px"><div class="stat"><small>Total lent</small><strong>${fmt(totalLent)}</strong></div><div class="stat"><small>Repaid</small><strong>${fmt(totalPaid)}</strong></div><div class="stat wide"><small>Outstanding</small><strong>${fmt(outstanding)}</strong><div class="sub">${loans.length} loan record${loans.length===1?'':'s'}</div></div></div><h3 style="font-size:14px;margin:12px 0 6px">All transactions</h3>${tx.map(t=>`<div class="txn"><div><b>${t.kind}</b><small>${dateLabel(t.date)}${t.note?' · '+esc(t.note):''}</small></div><b class="${t.kind==='Loan given'?'negative':'positive'}">${t.kind==='Loan given'?'−':'+'}${fmt(t.amount)}</b></div>`).join('')||'<div class="empty">No transactions found.</div>'}<h3 style="font-size:14px;margin:18px 0 6px">Loans</h3>${loans.map(l=>`<div class="txn"><div><b>${dateLabel(l.date)} · ${fmt(l.amount)}</b><small>${l.note?esc(l.note):'No note'} · ${state(l)==='paid'?'Paid':state(l)==='overdue'?'Overdue':'Outstanding'}</small></div><button class="small secondary" onclick="hideModal('personModal');details('${l.id}')">Details</button></div>`).join('')}`;showModal('personModal')}
+function editFromDetail(id){hideModal('detailModal');openLoan(id)}
+function deleteLoan(id){if(confirm('Delete this loan and its repayment history? This cannot be undone.')){data.loans=data.loans.filter(l=>l.id!==id);hideModal('detailModal');save()}}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['loans','activity','backup'].forEach(t=>$(t+'View').classList.toggle('hidden',b.dataset.tab!==t))});
+$('addTop').onclick=$('addBtn').onclick=()=>openLoan();$('closeModal').onclick=$('cancelLoan').onclick=()=>hideModal('modal');$('closePay').onclick=$('cancelPay').onclick=()=>hideModal('payModal');$('closeDetail').onclick=()=>hideModal('detailModal');$('closePerson').onclick=()=>hideModal('personModal');
+['search','statusFilter','sort'].forEach(id=>$(id).addEventListener('input',render));
+$('currency').onchange=()=>{data.currency=$('currency').value||'₹';save()};
+$('exportBtn').onclick=()=>download('iou-backup-'+today()+'.json',JSON.stringify(data,null,2),'application/json');
+$('csvBtn').onclick=()=>{const rows=[['Person','Date lent','Due date','Amount lent','Repaid','Outstanding','Status','Note'],...data.loans.map(l=>[l.person,l.date,l.due,l.amount,paid(l),balance(l),state(l),l.note||''])];download('iou-loans-'+today()+'.csv',rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')};
+function download(name,content,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+$('importBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.loans))throw Error();if(confirm('Import backup and replace the current tracker data?')){data=d;save();$('currency').value=data.currency||'₹';alert('Backup imported.')}}catch(err){alert('That file does not look like a valid IOU backup.')}e.target.value=''};
+$('clearBtn').onclick=()=>{if(confirm('Permanently delete every loan and repayment from this browser? Export a backup first if needed.')){data={loans:[],currency:data.currency};save()}};
+load();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+</script>
+</body></html>
